@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim Thermal Physics Calculator</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim Thermal Physics Calculator</h1>
+  <p>الحرارة النوعية والكامنة، التمدد، قوانين الغازات، والكفاءة</p>
+</header>
+<main>
+<section>
+  <h2>1) كمية الحرارة Q = m c ΔT</h2>
+  <div class="grid">
+    <div><label for="m">الكتلة m (kg)</label><input id="m" value="2"></div>
+    <div><label for="c">الحرارة النوعية c (J/kg·K)</label><input id="c" value="4200"></div>
+    <div><label for="dt">فرق الحرارة ΔT (K)</label><input id="dt" value="10"></div>
+  </div>
+  <p class="hint">ماء: 4200، ألومنيوم: 900، حديد: 450، نحاس: 390 (J/kg·K).</p>
+  <p style="margin-top:12px"><button onclick="runHeat()">احسب</button></p>
+  <div id="hout"></div>
+</section>
+
+<section>
+  <h2>2) خلط جسمين ودرجة الحرارة النهائية</h2>
+  <div class="grid">
+    <div><label for="m1">m1 (kg)</label><input id="m1" value="0.2"></div>
+    <div><label for="c1">c1 (J/kg·K)</label><input id="c1" value="900"></div>
+    <div><label for="t1">T1 (°C)</label><input id="t1" value="100"></div>
+    <div><label for="m2">m2 (kg)</label><input id="m2" value="0.5"></div>
+    <div><label for="c2">c2 (J/kg·K)</label><input id="c2" value="4200"></div>
+    <div><label for="t2">T2 (°C)</label><input id="t2" value="20"></div>
+  </div>
+  <p class="hint">بفرض عدم فقد حرارة للوسط. المثال: قطعة ألومنيوم ساخنة في ماء.</p>
+  <p style="margin-top:12px"><button onclick="runMix()">احسب</button></p>
+  <div id="mout"></div>
+</section>
+
+<section>
+  <h2>3) الحرارة الكامنة والتمدد الحراري</h2>
+  <div class="grid">
+    <div><label for="ml">الكتلة (kg)</label><input id="ml" value="0.5"></div>
+    <div><label for="ll">الحرارة الكامنة (J/kg)</label><input id="ll" value="334000"></div>
+    <div><label for="l0">الطول الابتدائي (m)</label><input id="l0" value="1"></div>
+    <div><label for="al">معامل التمدد α (1/K)</label><input id="al" value="0.000012"></div>
+    <div><label for="dte">فرق الحرارة (K)</label><input id="dte" value="50"></div>
+  </div>
+  <p class="hint">انصهار الجليد: 334000، تبخر الماء: 2260000 J/kg. الحديد α ≈ 12×10⁻⁶.</p>
+  <p style="margin-top:12px"><button onclick="runLatent()">احسب</button></p>
+  <div id="lout"></div>
+</section>
+
+<section>
+  <h2>4) قوانين الغازات</h2>
+  <div class="grid">
+    <div><label for="n">عدد المولات n</label><input id="n" value="1"></div>
+    <div><label for="T">الحرارة T (K)</label><input id="T" value="273.15"></div>
+    <div><label for="V">الحجم V (m³)</label><input id="V" value="0.0224"></div>
+    <div><label for="p1">p1 (أي وحدة ضغط)</label><input id="p1" value="2"></div>
+    <div><label for="v1">V1</label><input id="v1" value="1"></div>
+    <div><label for="v2">V2</label><input id="v2" value="0.5"></div>
+    <div><label for="tc">T (°C) للتحويل</label><input id="tc" value="27"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runGas()">احسب</button></p>
+  <div id="gout"></div>
+</section>
+
+<section>
+  <h2>5) الكفاءة</h2>
+  <div class="grid">
+    <div><label for="useful">الطاقة المفيدة (J)</label><input id="useful" value="250"></div>
+    <div><label for="inp">الطاقة الداخلة (J)</label><input id="inp" value="1000"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runEff()">احسب</button></p>
+  <div id="eout"></div>
+</section>
+<footer>أداة طالب غير رسمية، من إعداد Amer Karim</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function n(v){return Number(v).toPrecision(4)}
+function runHeat(){
+  var box=$('hout');
+  try{
+    var Q=ThermCore.heat(Number($('m').value),Number($('c').value),Number($('dt').value));
+    box.innerHTML='<table>'
+      +'<tr><th>كمية الحرارة Q</th><td class="num">'+n(Q)+' J</td></tr>'
+      +'<tr><th>بالكيلوجول</th><td class="num">'+n(Q/1000)+' kJ</td></tr>'
+      +'</table><p class="hint">Q = m c ΔT. إشارة ΔT سالبة تعني أن الجسم يفقد حرارة.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runMix(){
+  var box=$('mout');
+  try{
+    var tf=ThermCore.mixture(Number($('m1').value),Number($('c1').value),Number($('t1').value),Number($('m2').value),Number($('c2').value),Number($('t2').value));
+    var q1=Number($('m1').value)*Number($('c1').value)*(tf-Number($('t1').value));
+    var q2=Number($('m2').value)*Number($('c2').value)*(tf-Number($('t2').value));
+    box.innerHTML='<table>'
+      +'<tr><th>درجة الحرارة النهائية</th><td class="num">'+n(tf)+' °C</td></tr>'
+      +'<tr><th>حرارة الجسم الأول</th><td class="num">'+n(q1)+' J</td></tr>'
+      +'<tr><th>حرارة الجسم الثاني</th><td class="num">'+n(q2)+' J</td></tr>'
+      +'</table><p class="hint">الحرارة المفقودة تساوي المكتسبة: q1 + q2 = 0. النتيجة دائمًا بين الدرجتين.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runLatent(){
+  var box=$('lout');
+  try{
+    var Q=ThermCore.latent(Number($('ml').value),Number($('ll').value));
+    var dl=ThermCore.linearExpansion(Number($('l0').value),Number($('al').value),Number($('dte').value));
+    box.innerHTML='<table>'
+      +'<tr><th>الحرارة الكامنة Q</th><td class="num">'+n(Q)+' J</td></tr>'
+      +'<tr><th>الاستطالة ΔL</th><td class="num">'+n(dl)+' m</td></tr>'
+      +'<tr><th>الاستطالة بالمليمتر</th><td class="num">'+n(dl*1000)+' mm</td></tr>'
+      +'<tr><th>تمدد المساحة (لنفس α)</th><td class="num">'+n(ThermCore.areaExpansion(Number($('l0').value),Number($('al').value),Number($('dte').value)))+' m²</td></tr>'
+      +'</table><p class="hint">Q = m L عند تغير الحالة بدون تغير الحرارة. ΔL = L0 α ΔT، والمساحة تتضاعف والحجم يتضاعف ثلاث مرات لنفس α.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runGas(){
+  var box=$('gout');
+  try{
+    var p=ThermCore.idealGasPressure(Number($('n').value),Number($('T').value),Number($('V').value));
+    var p2=ThermCore.boyle(Number($('p1').value),Number($('v1').value),Number($('v2').value));
+    var K=ThermCore.celsiusToKelvin(Number($('tc').value));
+    box.innerHTML='<table>'
+      +'<tr><th>الضغط من pV = nRT</th><td class="num">'+n(p)+' Pa</td></tr>'
+      +'<tr><th>الضغط بالكيلوباسكال</th><td class="num">'+n(p/1000)+' kPa</td></tr>'
+      +'<tr><th>بويل: p2 عند V2</th><td class="num">'+n(p2)+'</td></tr>'
+      +'<tr><th>T بالسلفن</th><td class="num">'+n(K)+' K</td></tr>'
+      +'</table><p class="hint">pV = nRT مع R = 8.314 J/mol·K. بويل: p1V1 = p2V2 عند حرارة ثابتة. الحرارة في قوانين الغازات بالسلفن دائمًا.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+function runEff(){
+  var box=$('eout');
+  try{
+    var eff=ThermCore.efficiency(Number($('useful').value),Number($('inp').value));
+    box.innerHTML='<table>'
+      +'<tr><th>الكفاءة</th><td class="num">'+n(eff*100)+' %</td></tr>'
+      +'<tr><th>الطاقة المفقودة</th><td class="num">'+n(Number($('inp').value)-Number($('useful').value))+' J</td></tr>'
+      +'</table><p class="hint">الكفاءة = الطاقة المفيدة ÷ الطاقة الداخلة. لا تزيد عن 100% في أي آلة حقيقية.</p>';
+  }catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+runHeat();runMix();runLatent();runGas();runEff();
+</script>
+</html>
